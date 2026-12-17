@@ -38,6 +38,15 @@ dependencies {
 	}
 }
 
+afterEvaluate {
+	def neoForge = project.extensions.findByName("neoForge")
+	if (neoForge != null) {
+		neoForge.runs.configureEach {
+			systemProperty("neoforge.warnings.logofile.hide", "true")
+		}
+	}
+}
+
 stonecutter {
 	replacements.string(current.parsed >= "1.21.11") {
 		replace("ResourceLocation", "Identifier")

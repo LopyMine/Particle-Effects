@@ -13,7 +13,11 @@ public class PENeoForgeEntrypoint {
 	public PENeoForgeEntrypoint(IEventBus eventBus) {
 		ParticleEffectsManager.PARTICLES_REGISTER.register(eventBus);
 		eventBus.addListener(ParticleEffectsManager::onCommonSetup);
-		eventBus.addListener(ParticleEffectsManager::registerParticleFactories);
+		//? if >=26.4 {
+		ParticleEffectsManager.PARTICLE_PROVIDERS_REGISTER.register(eventBus);
+		//?} else {
+		/^eventBus.addListener(ParticleEffectsManager::registerParticleFactories);
+		^///?}
 		ParticleEffects.onInitialize();
 		ParticleEffectsManager.registerParticleTypes();
 	}

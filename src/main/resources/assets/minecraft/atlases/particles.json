@@ -1,0 +1,76 @@
+{
+	"sources": [
+		{
+			"type": "minecraft:unstitch",
+			"resource": "minecraft:item/slime_ball",
+			"divisor_x": 16,
+			"divisor_y": 16,
+			"regions": [
+				{
+					"sprite": "particle_effects:vanilla/slime_ball_0",
+					"x": 2,
+					"y": 2,
+					"width": 8,
+					"height": 8
+				},
+				{
+					"sprite": "particle_effects:vanilla/slime_ball_1",
+					"x": 6,
+					"y": 2,
+					"width": 8,
+					"height": 8
+				},
+				{
+					"sprite": "particle_effects:vanilla/slime_ball_2",
+					"x": 2,
+					"y": 6,
+					"width": 8,
+					"height": 8
+				},
+				{
+					"sprite": "particle_effects:vanilla/slime_ball_3",
+					"x": 6,
+					"y": 6,
+					"width": 8,
+					"height": 8
+				}
+			]
+		},
+		{
+			"type": "minecraft:unstitch",
+			"resource": "minecraft:block/cobweb",
+			"divisor_x": 16,
+			"divisor_y": 16,
+			"regions": [
+				{
+					"sprite": "particle_effects:vanilla/cobweb_0",
+					"x": 2,
+					"y": 2,
+					"width": 8,
+					"height": 8
+				},
+				{
+					"sprite": "particle_effects:vanilla/cobweb_1",
+					"x": 6,
+					"y": 2,
+					"width": 8,
+					"height": 8
+				},
+				{
+					"sprite": "particle_effects:vanilla/cobweb_2",
+					"x": 2,
+					"y": 6,
+					"width": 8,
+					"height": 8
+				},
+				{
+					"sprite": "particle_effects:vanilla/cobweb_3",
+					"x": 6,
+					"y": 6,
+					"width": 8,
+					"height": 8
+				}
+			]
+		}
+	]
+}

@@ -11,6 +11,7 @@ import net.minecraft.util.RandomSource;
 public class TexturedParticle extends SpellParticle {
 
 	private int holderColor;
+	private boolean animated;
 
 	protected TexturedParticle(ClientLevel clientWorld, double d, double e, double f, double g, double h, double i, SpriteSet spriteProvider, RandomSource random) {
 		super(clientWorld, d, e, f, g, h, i, spriteProvider);
@@ -24,7 +25,9 @@ public class TexturedParticle extends SpellParticle {
 
 	@Override
 	public void setSpriteFromAge(SpriteSet spriteSet) {
-
+		if (this.animated) {
+			super.setSpriteFromAge(spriteSet);
+		}
 	}
 
 	@Override

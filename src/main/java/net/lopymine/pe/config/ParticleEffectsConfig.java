@@ -12,6 +12,7 @@ import net.lopymine.pe.ParticleEffects;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import org.jetbrains.annotations.NotNull;
 
@@ -20,9 +21,13 @@ import org.jetbrains.annotations.NotNull;
 @AllArgsConstructor
 public class ParticleEffectsConfig {
 
+	private static final Codec<Set<String>> STRING_SET_CODEC = Codec.STRING.listOf().xmap(Set::copyOf, (set) -> set.stream().sorted().toList());
+
 	public static final Codec<ParticleEffectsConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Codec.BOOL.fieldOf("mod_enabled").forGetter(ParticleEffectsConfig::isModEnabled),
-			Codec.BOOL.optionalFieldOf("debug_log", false).forGetter(ParticleEffectsConfig::isDebugLogEnabled)
+			Codec.BOOL.optionalFieldOf("debug_log", false).forGetter(ParticleEffectsConfig::isDebugLogEnabled),
+			Codec.BOOL.optionalFieldOf("potion_particles", true).forGetter(ParticleEffectsConfig::isPotionParticlesEnabled),
+			STRING_SET_CODEC.optionalFieldOf("keep_vanilla_particles", Set.of()).forGetter(ParticleEffectsConfig::getKeepVanillaParticles)
 	).apply(instance, ParticleEffectsConfig::new));
 
 	private static final File CONFIG_FILE = MossyLoader.getConfigDir().resolve(ParticleEffects.MOD_ID + ".json5").toFile();
@@ -30,10 +35,28 @@ public class ParticleEffectsConfig {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ParticleEffects.MOD_NAME + "/Config");
 	private boolean modEnabled;
 	private boolean debugLogEnabled;
+	private boolean potionParticlesEnabled;
+	private Set<String> keepVanillaParticles;
 
 	public ParticleEffectsConfig() {
 		this.modEnabled = true;
 		this.debugLogEnabled = false;
+		this.potionParticlesEnabled = true;
+		this.keepVanillaParticles = Set.of();
+	}
+
+	public boolean isVanillaParticleKept(String effectId) {
+		return this.keepVanillaParticles.contains(effectId);
+	}
+
+	public void setVanillaParticleKept(String effectId, boolean kept) {
+		Set<String> set = new HashSet<>(this.keepVanillaParticles);
+		if (kept) {
+			set.add(effectId);
+		} else {
+			set.remove(effectId);
+		}
+		this.keepVanillaParticles = Set.copyOf(set);
 	}
 
 	public static ParticleEffectsConfig getInstance() {

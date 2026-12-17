@@ -43,6 +43,10 @@ import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.registries.*;
+//? if >=26.4 {
+import net.minecraft.client.particle.ParticleResources;
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
+//?}
 
 *///?}
 
@@ -56,18 +60,26 @@ import net.minecraftforge.registries.*;
 @ExtensionMethod(RegistryExtension.class)
 public class ParticleEffectsManager {
 
+	private static final String VANILLA_TEXTURED_SUFFIX = "_vanilla";
+	private static final Set<String> EFFECTS_WITH_VANILLA_TEXTURED_PARTICLE = Set.of("wind_charged", "freezing");
+
 	public static boolean redirectEnabled = false;
 	public static boolean redirectToVanillaEffectColors = true;
 
 	//? if fabric {
 	private static final List<ParticleOptions> REGISTERED_PARTICLE_TYPES = new ArrayList<>();
 	private static final Map<MobEffect, ParticleOptions> EFFECT_TO_PARTICLE = new HashMap<>();
+	private static final Map<MobEffect, ParticleOptions> EFFECT_TO_VANILLA_TEXTURED_PARTICLE = new HashMap<>();
 	//?}
 
 	//? if neoforge {
 	/*public static final DeferredRegister<ParticleType<?>> PARTICLES_REGISTER = DeferredRegister.create(Registries.PARTICLE_TYPE, ParticleEffects.MOD_ID);
+	//? if >=26.4 {
+	public static final DeferredClientRegister.ParticleProviders PARTICLE_PROVIDERS_REGISTER = new DeferredClientRegister.ParticleProviders(ParticleEffects.MOD_ID);
+	//?}
 	private static final List<DeferredHolder<ParticleType<?>, SimpleParticleType>> REGISTERED_PARTICLE_TYPES = new ArrayList<>();
 	private static final Map<MobEffect, DeferredHolder<ParticleType<?>, SimpleParticleType>> EFFECT_TO_PARTICLE = new HashMap<>();
+	private static final Map<MobEffect, DeferredHolder<ParticleType<?>, SimpleParticleType>> EFFECT_TO_VANILLA_TEXTURED_PARTICLE = new HashMap<>();
 	*///?}
 
 	//? if forge {
@@ -75,15 +87,80 @@ public class ParticleEffectsManager {
 
 	private static final List<RegistryObject<SimpleParticleType>> REGISTERED_PARTICLE_TYPES = new ArrayList<>();
 	private static final Map<MobEffect, RegistryObject<SimpleParticleType>> EFFECT_TO_PARTICLE = new HashMap<>();
+	private static final Map<MobEffect, RegistryObject<SimpleParticleType>> EFFECT_TO_VANILLA_TEXTURED_PARTICLE = new HashMap<>();
 	*///?}
 
 	private static final Map<Integer, List<ParticleOptions>> COLOR_TO_PARTICLES_MAP = new HashMap<>();
 	private static final Map<Integer, List<String>> COLOR_TO_MOB_EFFECTS_MAP = new HashMap<>();
 	private static final HashMap<ParticleOptions, MobEffect> MINECRAFT_EFFECTS_WITH_TEXTURED_PARTICLE = getMinecraftEffectWidthTexturedParticles();
+	private static final Set<String> MINECRAFT_EFFECTS_WITHOUT_MOD_TEXTURES = getMinecraftEffectsWithoutModTextures();
 
 	@Nullable
 	public static List<ParticleOptions> getParticleEffects(Integer i) {
 		return COLOR_TO_PARTICLES_MAP.get(i);
+	}
+
+	@Nullable
+	public static List<ParticleOptions> getPotionParticleEffects(Integer i) {
+		if (!ParticleEffects.getConfig().isModEnabled() || !ParticleEffects.getConfig().isPotionParticlesEnabled()) {
+			return null;
+		}
+		return getSelectedParticles(getParticleEffects(i), true);
+	}
+
+	@Nullable
+	private static List<ParticleOptions> getSelectedParticles(@Nullable List<ParticleOptions> particles, boolean potion) {
+		if (particles == null || ParticleEffects.getConfig().getKeepVanillaParticles().isEmpty()) {
+			return particles;
+		}
+		return particles.stream().map((particle) -> getSelectedParticle(particle, potion)).toList();
+	}
+
+	private static ParticleOptions getSelectedParticle(ParticleOptions particle, boolean potion) {
+		for (Entry<ParticleOptions, MobEffect> entry : MINECRAFT_EFFECTS_WITH_TEXTURED_PARTICLE.entrySet()) {
+			MobEffect effect = entry.getValue();
+			if (((PEStatusEffect) effect).particleEffects$getParticleEffect() == particle && isVanillaParticleKept(effect)) {
+				ParticleOptions vanillaTexturedParticle = potion ? getVanillaTexturedParticle(effect) : null;
+				return vanillaTexturedParticle == null ? entry.getKey() : vanillaTexturedParticle;
+			}
+		}
+		return particle;
+	}
+
+	@Nullable
+	private static ParticleOptions getVanillaTexturedParticle(MobEffect effect) {
+		//? if fabric {
+		return EFFECT_TO_VANILLA_TEXTURED_PARTICLE.get(effect);
+		//?} else {
+		/*var holder = EFFECT_TO_VANILLA_TEXTURED_PARTICLE.get(effect);
+		return holder == null ? null : holder.get();
+		*///?}
+	}
+
+	public static boolean isAnimatedParticle(SimpleParticleType type) {
+		Identifier id = BuiltInRegistries.PARTICLE_TYPE.getKey(type);
+		if (id == null || !id.getNamespace().equals(ParticleEffects.MOD_ID) || !id.getPath().endsWith(VANILLA_TEXTURED_SUFFIX)) {
+			return false;
+		}
+		return EffectSprites.isVanillaAnimated(id.getPath().substring(0, id.getPath().length() - VANILLA_TEXTURED_SUFFIX.length()));
+	}
+
+	public static boolean isVanillaParticleSelected(String effectId) {
+		return ParticleEffects.getConfig().isVanillaParticleKept(effectId)
+				&& getEffectsWithVanillaTexturedParticle().stream().anyMatch((effect) -> getEffectPath(effect).equals(effectId));
+	}
+
+	private static boolean isVanillaParticleKept(@Nullable MobEffect effect) {
+		return effect != null && ParticleEffects.getConfig().isVanillaParticleKept(getEffectPath(effect));
+	}
+
+	public static String getEffectPath(MobEffect effect) {
+		Identifier id = BuiltInRegistries.MOB_EFFECT.getKey(effect);
+		return id == null ? "" : id.getPath();
+	}
+
+	public static Collection<MobEffect> getEffectsWithVanillaTexturedParticle() {
+		return MINECRAFT_EFFECTS_WITH_TEXTURED_PARTICLE.values();
 	}
 
 	@Nullable
@@ -92,35 +169,41 @@ public class ParticleEffectsManager {
 	}
 
 	private static void registerParticleTypeForEffect(MobEffect statusEffect, Identifier effectId) {
-		Identifier modEffectId = getModEffectId(statusEffect, effectId);
+		EFFECT_TO_PARTICLE.put(statusEffect, registerParticleType(getModEffectId(statusEffect, effectId)));
 
+		if (MINECRAFT_EFFECTS_WITH_TEXTURED_PARTICLE.containsValue(statusEffect) && EFFECTS_WITH_VANILLA_TEXTURED_PARTICLE.contains(effectId.getPath())) {
+			EFFECT_TO_VANILLA_TEXTURED_PARTICLE.put(statusEffect, registerParticleType(ParticleEffects.id(effectId.getPath() + VANILLA_TEXTURED_SUFFIX)));
+		}
+	}
+
+	private static /*? if fabric {*/ ParticleOptions /*?} elif neoforge {*/ /*DeferredHolder<ParticleType<?>, SimpleParticleType> *//*?} else {*/ /*RegistryObject<SimpleParticleType> *//*?}*/ registerParticleType(Identifier id) {
 		//? if fabric {
 		// CREATE PARTICLE TYPE
 		ParticleOptions type = Registry.register(
 				BuiltInRegistries.PARTICLE_TYPE,
-				modEffectId,
+				id,
 				FabricParticleTypes.simple()
 		);
 
 		// ADD TO REGISTERED PARTICLES TO REGISTER THEIR FACTORY AT CLIENT LAYER
 		REGISTERED_PARTICLE_TYPES.add(type);
-		EFFECT_TO_PARTICLE.put(statusEffect, type);
+		return type;
 		//?}
 
 		//? if neoforge {
-		/*String registryName = modEffectId.getPath();
-		DeferredHolder<ParticleType<?>, SimpleParticleType> holder = PARTICLES_REGISTER.register(registryName, () -> new SimpleParticleType(false));
+		/*DeferredHolder<ParticleType<?>, SimpleParticleType> holder = PARTICLES_REGISTER.register(id.getPath(), () -> new SimpleParticleType(false));
 		REGISTERED_PARTICLE_TYPES.add(holder);
-		EFFECT_TO_PARTICLE.put(statusEffect, holder);
+		//? if >=26.4 {
+		PARTICLE_PROVIDERS_REGISTER.register(holder, () -> ParticleResources.instantiateSpriteParticleRegistration(holder.get(), TexturedParticleFactory::new));
+		//?}
+		return holder;
 		*///?}
 
 		//? if forge {
-		/*String registryName = modEffectId.getPath();
-		RegistryObject<SimpleParticleType> holder = PARTICLES_REGISTER.register(registryName, () -> new SimpleParticleType(false));
+		/*RegistryObject<SimpleParticleType> holder = PARTICLES_REGISTER.register(id.getPath(), () -> new SimpleParticleType(false));
 		REGISTERED_PARTICLE_TYPES.add(holder);
-		EFFECT_TO_PARTICLE.put(statusEffect, holder);
+		return holder;
 		*///?}
-
 	}
 
 	private static Identifier getModEffectId(MobEffect statusEffect, Identifier effectId) {
@@ -136,7 +219,7 @@ public class ParticleEffectsManager {
 		for (Reference<MobEffect> reference : BuiltInRegistries.MOB_EFFECT.references()) {
 			MobEffect statusEffect = reference.value();
 			Identifier id = reference.key().identifier();
-			if (!id.getNamespace().equals("minecraft")) {
+			if (!id.getNamespace().equals("minecraft") || !hasModTextures(id)) {
 				continue;
 			}
 
@@ -208,7 +291,12 @@ public class ParticleEffectsManager {
 			List<MobEffect> mobEffects = effects.stream()
 					.map(MobEffectInstance::getEffect)
 					.map(Holder::value)
+					.filter(ParticleEffectsManager::hasModTextures)
 					.toList();
+
+			if (mobEffects.isEmpty()) {
+				continue;
+			}
 
 			List<ParticleOptions> particleEffects = mobEffects.stream().flatMap((effect) -> {
 						ParticleOptions particleEffect = ((PEStatusEffect) effect).particleEffects$getParticleEffect();
@@ -244,7 +332,7 @@ public class ParticleEffectsManager {
 		for (Reference<MobEffect> reference : BuiltInRegistries.MOB_EFFECT.references()) {
 			MobEffect statusEffect = reference.value();
 			Identifier id = reference.key().identifier();
-			if (!id.getNamespace().equals("minecraft")) {
+			if (!id.getNamespace().equals("minecraft") || !hasModTextures(id)) {
 				continue;
 			}
 
@@ -284,12 +372,14 @@ public class ParticleEffectsManager {
 	//?}
 
 	//? if neoforge {
-	/*@SubscribeEvent
+	/*//? if <26.4 {
+	/^@SubscribeEvent
 	public static void registerParticleFactories(RegisterParticleProvidersEvent event) {
 		for (DeferredHolder<ParticleType<?>, SimpleParticleType> holder : REGISTERED_PARTICLE_TYPES) {
 			event.registerSpriteSet(holder.get(), TexturedParticleFactory::new);
 		}
 	}
+	^///?}
 
 	@SubscribeEvent
 	public static void onCommonSetup(FMLCommonSetupEvent event) {
@@ -339,7 +429,7 @@ public class ParticleEffectsManager {
 		//? =1.20.1 {
 		/*return new HashMap<>();
 		 *///?} else {
-		HashMap<ParticleOptions, MobEffect> map = new HashMap<>();
+		HashMap<ParticleOptions, MobEffect> map = new LinkedHashMap<>();
 
 		map.put(ParticleTypes.ITEM_SLIME, MobEffects.OOZING.value());
 		map.put(ParticleTypes.ITEM_COBWEB, MobEffects.WEAVING.value());
@@ -347,9 +437,29 @@ public class ParticleEffectsManager {
 		map.put(ParticleTypes.TRIAL_OMEN, MobEffects.TRIAL_OMEN.value());
 		map.put(ParticleTypes.RAID_OMEN, MobEffects.RAID_OMEN.value());
 		map.put(ParticleTypes.SMALL_GUST, MobEffects.WIND_CHARGED.value());
+		//? if >=26.4 {
+		map.put(ParticleTypes.FREEZING, MobEffects.FREEZING.value());
+		//?}
 
 		return map;
 		//?}
+	}
+
+	private static Set<String> getMinecraftEffectsWithoutModTextures() {
+		//? if >=26.4 {
+		return Set.of();
+		//?} else {
+		/*return Set.of();
+		*///?}
+	}
+
+	private static boolean hasModTextures(Identifier effectId) {
+		return !effectId.getNamespace().equals("minecraft") || !MINECRAFT_EFFECTS_WITHOUT_MOD_TEXTURES.contains(effectId.getPath());
+	}
+
+	private static boolean hasModTextures(MobEffect effect) {
+		Identifier effectId = BuiltInRegistries.MOB_EFFECT.getKey(effect);
+		return effectId == null || hasModTextures(effectId);
 	}
 
 	public static MobEffect getVanillaStatusEffectByStatusEffect(ParticleOptions parameters) {
@@ -363,7 +473,7 @@ public class ParticleEffectsManager {
 			return;
 		}
 
-		List<ParticleOptions> list = ParticleEffectsManager.getParticleEffects(ArgbUtils.getColorWithoutAlpha(color));
+		List<ParticleOptions> list = ParticleEffectsManager.getPotionParticleEffects(ArgbUtils.getColorWithoutAlpha(color));
 		if (list == null) {
 			return;
 		}
@@ -425,6 +535,9 @@ public class ParticleEffectsManager {
 			color = effect.color;
 		} else {
 			MobEffect statusEffect = ParticleEffectsManager.getVanillaStatusEffectByStatusEffect(original);
+			if (isVanillaParticleKept(statusEffect)) {
+				return markDebugData(18, originalCall);
+			}
 			color = statusEffect == null ? 0 : ArgbUtils.getColorWithoutAlpha(statusEffect.getColor());
 		}
 
@@ -433,7 +546,7 @@ public class ParticleEffectsManager {
 		}
 		//?}
 
-		List<ParticleOptions> list = ParticleEffectsManager.getParticleEffects(ArgbUtils.getColorWithoutAlpha(color));
+		List<ParticleOptions> list = getSelectedParticles(ParticleEffectsManager.getParticleEffects(ArgbUtils.getColorWithoutAlpha(color)), false);
 		if (list == null) {
 			return markDebugData(14, originalCall);
 		}

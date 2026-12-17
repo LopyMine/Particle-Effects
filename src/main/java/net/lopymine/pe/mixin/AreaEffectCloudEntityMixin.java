@@ -48,7 +48,7 @@ public abstract class AreaEffectCloudEntityMixin extends Entity {
 		int color = effect.color;
 		//?}
 
-		List<ParticleOptions> list = ParticleEffectsManager.getParticleEffects(ArgbUtils.getColorWithoutAlpha(color));
+		List<ParticleOptions> list = ParticleEffectsManager.getPotionParticleEffects(ArgbUtils.getColorWithoutAlpha(color));
 		if (list == null) {
 			return this.particleEffects$markDebugData(33, originalParticle);
 		}

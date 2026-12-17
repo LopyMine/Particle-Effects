@@ -4,12 +4,19 @@
 	"${mod_id}.modmenu.no_config_library_screen.message": "You need to install §6§lYet Another Config Lib [YACL]§f to open ${mod_name} Configuration Screen\n\n§a§lOpen §6§lYACL §a§lModrinth page?",
 
 	"${mod_id}.modmenu.category.general.name": "§lGeneral",
+	"${mod_id}.modmenu.category.vanilla_particles.name": "§lVanilla Particles",
 
 	"${mod_id}.modmenu.option.mod_enabled.name": "Mod Enabled",
 	"${mod_id}.modmenu.option.mod_enabled.description": "If enabled, each particle of each effect will be replaced with a unique texture; if disabled, won't.",
+	"${mod_id}.modmenu.option.potion_particles.name": "Particles on Potions",
+	"${mod_id}.modmenu.option.potion_particles.description": "In vanilla, splash potions, lingering clouds and tipped arrows always show plain colored swirls, even if the effect has its own particle.\n\nIf enabled, the swirls are replaced with the particles of the effects. Which particle is used for effects that have their own vanilla one is selected in the \"Vanilla Particles\" category, if your game version has such effects.\n\nIf disabled, potions keep the vanilla swirls. Particles around entities are not affected by this option.",
+	"${mod_id}.modmenu.option.vanilla_particle.description": "This effect has its own particle in vanilla. Choose which one to show: from ${mod_name} or the vanilla one.\n\nApplies to particles around entities, and also to potions if \"Particles on Potions\" is enabled.\n\nThe selected particle is shown in the preview.",
 	"${mod_id}.modmenu.option.debug_log_enabled.name": "§6Debug Log Enabled",
 	"${mod_id}.modmenu.option.debug_log_enabled.description": "If enabled, additional info will be logged to console for debugging; if disabled, won't.",
 
 	"${mod_id}.modmenu.formatter.enabled_or_disabled.true": "Enabled",
-	"${mod_id}.modmenu.formatter.enabled_or_disabled.false": "Disabled"
+	"${mod_id}.modmenu.formatter.enabled_or_disabled.false": "Disabled",
+
+	"${mod_id}.modmenu.formatter.mod_or_vanilla.true": "${mod_name}",
+	"${mod_id}.modmenu.formatter.mod_or_vanilla.false": "Vanilla"
 }

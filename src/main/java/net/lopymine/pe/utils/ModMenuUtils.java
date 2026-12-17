@@ -46,6 +46,10 @@ public class ModMenuUtils {
 		return state -> ParticleEffects.text("modmenu.formatter.enabled_or_disabled." + state);
 	}
 
+	public static Function<Boolean, Component> getModOrVanillaFormatter() {
+		return state -> ParticleEffects.text("modmenu.formatter.mod_or_vanilla." + state);
+	}
+
 	public static MutableComponent getOldConfigScreenMessage(String version) {
 		return ParticleEffects.text("modmenu.old_config_library_screen.message", version, ParticleEffects.YACL_DEPEND_VERSION);
 	}

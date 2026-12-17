@@ -6,13 +6,13 @@ import com.llamalad7.mixinextras.injector.wrapoperation.*;
 import java.util.List;
 import net.lopymine.itp.element.base.IRepaintable;
 import net.lopymine.itp.element.controller.color.ColorController;
-import net.lopymine.itp.element.texture.AtlasTexture;
+import net.lopymine.itp.element.texture.*;
 import net.lopymine.itp.element.texture.provider.OneTimeTextureProvider;
 import net.lopymine.itp.particle.ItemParticle;
 import net.lopymine.pe.ParticleEffects;
 import net.lopymine.pe.compat.itp.*;
 import net.lopymine.pe.manager.ParticleEffectsManager;
-import net.lopymine.pe.utils.ArgbUtils;
+import net.lopymine.pe.utils.*;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.*;
@@ -59,7 +59,15 @@ public class ColorControllerMixin {
 		textureProvider.setEnabled(true);
 
 		String effectId = effects.get(particle.getRandom().nextInt(0, effects.size()));
-		Identifier id = ParticleEffects.id("%s/%s".formatted(effectId, particle.getRandom().nextInt(1, 3)));
+		textureProvider.setEffectId(effectId);
+		textureProvider.setFrames(EffectSprites.getSelectedSprites(effectId, particle.getRandom()).stream()
+				.map(ColorControllerMixin::particleEffects$createTexture)
+				.toList());
+		particle.setElementTexture(textureProvider.getCurrentTexture());
+	}
+
+	@Unique
+	private static ITexture particleEffects$createTexture(Identifier id) {
 		AtlasTexture texture = new AtlasTexture(id, PARTICLES_ATLAS_ID);
 		texture.initialize();
 
@@ -68,8 +76,7 @@ public class ColorControllerMixin {
 			texture.setAtlas(sprite.atlasLocation());
 		}
 
-		textureProvider.setCurrentTexture(texture);
-		particle.setElementTexture(texture);
+		return texture;
 	}
 
 }

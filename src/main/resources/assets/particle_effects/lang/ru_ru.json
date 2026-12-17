@@ -4,12 +4,19 @@
 	"${mod_id}.modmenu.no_config_library_screen.message": "Вам необходимо установить §6§lYet Another Config Lib [YACL]§f, чтобы открыть экран конфигурации ${mod_name} \n\n§a§lОткрыть страницу §6§lYACL §a§lна Modrinth?",
 
 	"${mod_id}.modmenu.category.general.name": "§lОсновное",
+	"${mod_id}.modmenu.category.vanilla_particles.name": "§lВанильные частицы",
 
 	"${mod_id}.modmenu.option.mod_enabled.name": "Включить мод",
 	"${mod_id}.modmenu.option.mod_enabled.description": "Если мод включён, то каждая частица каждого эффекта получит свою уникальную текстуру; если отключён, все частицы всех эффектов будут иметь стандартную текстуру.",
+	"${mod_id}.modmenu.option.potion_particles.name": "Частицы на зельях",
+	"${mod_id}.modmenu.option.potion_particles.description": "В ванильной игре взрывные зелья, оседающие облака и стрелы с эффектами всегда показывают обычные цветные завитки, даже если у эффекта есть своя частица.\n\nЕсли включено, завитки заменяются частицами эффектов. Для эффектов, у которых есть своя ванильная частица, нужная выбирается в категории «Ванильные частицы», если в вашей версии игры есть такие эффекты.\n\nЕсли отключено, у зелий остаются ванильные завитки. На частицы вокруг существ эта опция не влияет.",
+	"${mod_id}.modmenu.option.vanilla_particle.description": "У этого эффекта есть своя частица в ванильной игре. Выберите, какую показывать: из ${mod_name} или ванильную.\n\nДействует на частицы вокруг существ, а также на зелья, если включена опция «Частицы на зельях».\n\nВыбранная частица показана на превью.",
 	"${mod_id}.modmenu.option.debug_log_enabled.name": "§6Включить дополнительный журнал откладки мода",
 	"${mod_id}.modmenu.option.debug_log_enabled.description": "Если включено, в консоль игры будет выведена допольнительная информация о моде; если отключено, не будет.",
 
 	"${mod_id}.modmenu.formatter.enabled_or_disabled.true": "Включено",
-	"${mod_id}.modmenu.formatter.enabled_or_disabled.false": "Отключено"
+	"${mod_id}.modmenu.formatter.enabled_or_disabled.false": "Отключено",
+
+	"${mod_id}.modmenu.formatter.mod_or_vanilla.true": "${mod_name}",
+	"${mod_id}.modmenu.formatter.mod_or_vanilla.false": "Ванильная"
 }

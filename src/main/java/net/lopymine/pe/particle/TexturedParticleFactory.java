@@ -4,6 +4,7 @@ import net.minecraft.client.particle.*;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.SimpleParticleType;
 
+import net.lopymine.pe.manager.ParticleEffectsManager;
 import net.lopymine.pe.utils.*;
 import net.minecraft.util.RandomSource;
 
@@ -21,6 +22,10 @@ public class TexturedParticleFactory implements ParticleProvider<SimpleParticleT
 		int color = ((PEType) effect).particleEffects$getColor();
 		texturedParticle.setAlpha((float) ArgbUtils.getAlpha(color) / 255F);
 		texturedParticle.setHolderColor(color);
+		if (ParticleEffectsManager.isAnimatedParticle(effect)) {
+			texturedParticle.setAnimated(true);
+			texturedParticle.setSpriteFromAge(this.spriteProvider);
+		}
 		return texturedParticle;
 	}
 }

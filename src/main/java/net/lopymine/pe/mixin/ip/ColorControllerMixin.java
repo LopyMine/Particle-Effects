@@ -7,12 +7,13 @@ import java.util.List;
 import net.lopymine.ip.element.base.*;
 import net.lopymine.ip.element.controller.color.ColorController;
 import net.lopymine.ip.element.inventory.AbstractInventoryElement;
-import net.lopymine.ip.element.texture.AtlasTexture;
+import net.lopymine.ip.element.texture.*;
 import net.lopymine.ip.element.texture.provider.OneTimeTextureProvider;
 import net.lopymine.pe.ParticleEffects;
 import net.lopymine.pe.compat.IPotionParticleThing;
 import net.lopymine.pe.compat.ip.DynamicPotionTextureProvider;
 import net.lopymine.pe.manager.ParticleEffectsManager;
+import net.lopymine.pe.utils.EffectSprites;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.*;
@@ -61,7 +62,14 @@ public class ColorControllerMixin {
 		textureProvider.setEnabled(true);
 
 		String modEffectId = list.get(((IRandomizable) element).getRandom().nextInt(0, list.size()));
-		Identifier id = ParticleEffects.id("%s/%s".formatted(modEffectId, inventoryElement.getRandom().nextInt(1, 3)));
+		textureProvider.setEffectId(modEffectId);
+		textureProvider.setFrames(EffectSprites.getSelectedSprites(modEffectId, inventoryElement.getRandom()).stream()
+				.map(ColorControllerMixin::particleEffects$createTexture)
+				.toList());
+	}
+
+	@Unique
+	private static ITexture particleEffects$createTexture(Identifier id) {
 		AtlasTexture currentTexture = new AtlasTexture(id, PARTICLES_ATLAS_ID);
 		//? if >=1.21.10 {
 		currentTexture.initialize();
@@ -69,7 +77,7 @@ public class ColorControllerMixin {
 		/*currentTexture.setAtlasSprite(((ParticleEngineAccessor) Minecraft.getInstance().particleEngine).getTextureAtlas().getSprite(id));
 		 *///?}
 
-		textureProvider.setCurrentTexture(currentTexture);
+		return currentTexture;
 	}
 
 }

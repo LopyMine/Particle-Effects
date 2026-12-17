@@ -31,7 +31,7 @@ public abstract class ArrowEntityMixin extends Entity {
 	private void markParticleFromArrow(Level instance, ParticleOptions parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ, Operation<Void> original, @Local(ordinal = 1) int color) {
 		Runnable originalCall = () -> original.call(instance, parameters, x, y, z, velocityX, velocityY, velocityZ);
 
-		List<ParticleOptions> list = ParticleEffectsManager.getParticleEffects(ArgbUtils.getColorWithoutAlpha(color));
+		List<ParticleOptions> list = ParticleEffectsManager.getPotionParticleEffects(ArgbUtils.getColorWithoutAlpha(color));
 		if (list == null) {
 			this.particleEffects$markDebugData(41, originalCall);
 			return;
