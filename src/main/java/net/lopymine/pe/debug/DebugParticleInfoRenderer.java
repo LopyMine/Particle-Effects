@@ -37,6 +37,10 @@ public class DebugParticleInfoRenderer {
 			, SubmitNodeCollector collector
 			//?}
 	) {
+		if (!ParticleEffects.getConfig().isDebugLogEnabled()) {
+			return;
+		}
+
 		//? if >=26.2 {
 		for (ParticleGroup<?> value : ((ParticleEngineMixin) Minecraft.getInstance().particleEngine).getParticles().values()) {
 			for (Particle particle : value.particles) {
@@ -68,10 +72,6 @@ public class DebugParticleInfoRenderer {
 			, SubmitNodeCollector collector
 			//?}
 	) {
-		if (!ParticleEffects.getConfig().isDebugLogEnabled()) {
-			return;
-		}
-
 		float x = (float) (Mth.lerp(tickProgress, particle.xo, particle.x) - camera.x());
 		float y = (float) (Mth.lerp(tickProgress, particle.yo, particle.y) - camera.y());
 		float z = (float) (Mth.lerp(tickProgress, particle.zo, particle.z) - camera.z());

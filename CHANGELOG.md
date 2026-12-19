@@ -1,6 +1,1 @@
-- Ported to 26.4 with new Freezing effect texture
-- Added choice between Particle Effects' and vanilla particles for effects with their own vanilla particle
-- Added "Particles on Potions" option
-- Improved vanilla Wind Charged and Freezing particles on potions and arrows
-- Improved Inventory Particles and Item Particles compat, now it uses chosen particles
-- Fixed tipped arrows particles ignoring disabled mod
+- Improved performance in scenes with many particles
